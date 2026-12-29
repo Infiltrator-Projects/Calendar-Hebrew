@@ -14,9 +14,11 @@
 #include <infiltratr/arithmetic.h>
 #include <infiltratr/core.h>
 #include <infiltratr/temporal_calendar.h>
+#ifndef _WIN32
+#include <langinfo.h>
+#endif
 
 #include <glib.h>
-#include "resource-format.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -293,7 +295,7 @@ hebrew_add_months_to_fields(InfiltratrTemporalCalendarFields *fields,
 }
 
 /*
- * ICU presentation supports only a finite day span, and molad inversions
+ * The supported domain is finite, and molad inversions
  * cannot safely approximate arbitrary int64 JDNs. All five ABI operations
  * must honor this domain before running Hebrew year correction arithmetic.
  */
@@ -326,18 +328,53 @@ provider_format(const InfiltratrTemporalCalendarProvider *provider,
                 InfiltratrTemporalCalendarDatePart part,
                 char *buffer, size_t capacity, size_t *length)
 {
-    InfiltratrTemporalCalendarFields checked;
-
-    (void)provider;
-    if (buffer == NULL || capacity == 0U || length == NULL ||
-        !hebrew_fields_checked(jdn, &checked))
-        return false;
-
-    /* The Hebrew arithmetic stays local; ICU conversion and text ownership
-     * use the same private helper as the other independently built modules. */
-    return resource_format_icu(
-        CALENDAR_CALENDAR_MODE_HEBREW, "hebrew", jdn, part,
-        buffer, capacity, length);
+    // Format the very same fields used for conversion and navigation.
+    InfiltratrTemporalCalendarFields date;
+    if (!buffer || capacity == 0U || part < INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY ||
+        part > INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL ||
+        !provider_fields(provider, jdn, &date)) return false;
+    static const char *const months[] = {"Tishri", "Heshvan", "Kislev", "Tevet", "Shevat", "Adar I", "Adar", "Nisan", "Iyar", "Sivan", "Tamuz", "Av", "Elul"};
+    if (date.month < 1 || (size_t)date.month > G_N_ELEMENTS(months)) return false;
+    const int w = (int)((jdn % 7 + 7) % 7);
+    static const char *const days[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
+    const char *weekday = days[w];
+    const char *month = months[date.month - 1];
+#ifndef _WIN32
+    const char *day_name = nl_langinfo((nl_item)(DAY_1 + ((w + 1) % 7)));
+    if (day_name && *day_name && g_utf8_validate(day_name, -1, NULL)) weekday = day_name;
+#endif
+    const char *language = g_get_language_names()[0];
+    const gboolean local = language && strncmp(language, "he", 2U) == 0;
+    if (local) {
+        static const char *const translated[] = {"תשרי", "חשוון", "כסלו", "טבת", "שבט", "אדר א׳", "אדר", "ניסן", "אייר", "סיוון", "תמוז", "אב", "אלול"};
+        static const char *const names[] = {"יום שני", "יום שלישי", "יום רביעי", "יום חמישי", "יום שישי", "שבת", "יום ראשון"};
+        weekday = names[w];
+        month = translated[date.month - 1];
+    }
+    if (date.month == 7 && hebrew_is_leap(date.year)) month = local ? "אדר ב׳" : "Adar II";
+    char year[96];
+    const char *prefix = "";
+    g_snprintf(year, sizeof year, "%s%s%" G_GINT64_FORMAT, prefix, "", (gint64)date.year);
+    gchar *result = NULL;
+    switch (part) {
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_DAY: result = g_strdup_printf("%d", date.day); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_MONTH: result = g_strdup(month); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_YEAR: result = g_strdup(year); break;
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_SHORT:
+    case INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL: {
+        const gboolean full = part == INFILTRATR_TEMPORAL_CALENDAR_DATE_PART_FULL;
+        result = g_strdup_printf("%s%s%d %s %s%s", full ? weekday : "", full ? ", " : "",
+                                 date.day, month, year, (local ? " לבריאת העולם" : " AM"));
+        break;
+    }
+    default: return false;
+    }
+    const size_t size = strlen(result);
+    if (size >= capacity) { g_free(result); return false; }
+    memcpy(buffer, result, size + 1U);
+    if (length) *length = size;
+    g_free(result);
+    return true;
 }
 
 static bool
