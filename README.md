@@ -2,11 +2,8 @@
 
 The fixed Hebrew calendar places months on a lunisolar cycle. Traditional civil years begin at Tishri. Religious month numbering can begin at Nisan, so a bare month number is ambiguous. A molad is a mean conjunction. The deḥiyyot are postponements of the New Year.
 
-The InfiltratorOS calendar resource `hebrew` implements the [Hebrew Calendar reference](docs/reference/README.md). The reference covers the selected historical convention, calculations, numerical limits, worked examples, vocabulary, public interface and sources.
+The InfiltratorOS calendar resource `hebrew` implements the rules in the [Hebrew Calendar manual](docs/GUIDE.pdf). The PDF includes the historical convention, calculations, numerical limits, worked examples, vocabulary, public interface, reconstruction procedure, tests and sources.
 
-- [Offline reconstruction and independent testing](docs/reference/REBUILD.md)
-- [Feature and evidence register](docs/reference/COVERAGE.md)
-- [Illustrated reading guide](docs/GUIDE.pdf)
 - [Source history](SOURCE.md)
 
 ## Build and verify

@@ -102,7 +102,7 @@
   "pattern_note": "Months contain 29 or 30 days; some lengths depend on postponement rules for the year start.",
   "example": "Passover falls in Nisan, around Northern Hemisphere spring. Intercalating Adar maintains the seasonal alignment.",
   "history": "The fixed rabbinic calculation developed over centuries and is used for Jewish religious dates. Religious days traditionally begin at sunset.",
-  "model": "This provider owns the deterministic 19-year calendar and postponement rules. ICU/CLDR supplies locale-sensitive formatting rather than defining the date arithmetic.",
+  "model": "Use 1080 parts per hour and 25920 per day. Treat Sunday as 0. Years 3, 6, 8, 11, 14, 17 and 19 of a 19-year cycle have an extra month. Count 235 lunations per complete cycle before Y, then twelve or thirteen for each remaining year. The first molad is Monday, 5 hours 204 parts from the conventional evening origin. Add 29 days 12 hours 793 parts per lunation. Reduce to integer day d, with Monday of the first week numbered 1, and parts p.",
   "limits": "It does not reconstruct earlier local new-moon observations or specify the timing of every local religious observance.",
   "sources": [
     "https://github.com/Infiltrator-Projects/Calendar-Hebrew",

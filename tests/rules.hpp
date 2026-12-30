@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Independent forward enumeration. See docs/reference for epochs and sources.
+// Independent forward enumeration. See docs/GUIDE.pdf for epochs and sources.
 bool embolismic(int y){return (7*y+1)%19 < 7;}
 I new_year(int y) {
     // Molad tohu, Sunday zero. Retain hours from 18:00, before postponement.
