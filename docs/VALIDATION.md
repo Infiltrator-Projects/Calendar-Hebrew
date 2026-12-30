@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `94d7d69ef153`. See the [current build and test](../README.md#build-and-test).
+
 # Hebrew Calendar — copy validation
 
 ## Completed checks

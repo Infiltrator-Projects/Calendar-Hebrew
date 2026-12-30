@@ -1,3 +1,5 @@
+> Historical notes for the previous implementation at `94d7d69ef153`. See the [current packaging](../README.md#packaging).
+
 # Hebrew Calendar packaging
 
 Version: `VERSION`. Package: `infiltrator-calendar-hebrew`.
