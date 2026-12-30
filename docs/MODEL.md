@@ -1,46 +1,11 @@
-# Hebrew Calendar — computational and historical model
+# Hebrew Calendar · model
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `hebrew` |
-| Resource kind | `calendar` |
-| Canonical compiled name | `Hebrew Calendar.so` |
-| Intended installation | `/System/Resources/Calendars/Hebrew Calendar.so` |
+[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
 
-## Maintained model
+The fixed Hebrew calendar places months on a lunisolar cycle. Traditional civil years begin at Tishri. Religious month numbering can begin at Nisan, so a bare month number is ambiguous. A molad is a mean conjunction. The deḥiyyot are postponements of the New Year.
 
-Deterministic fixed Hebrew calendar with its 19-year cycle and postponement rules; the module formats the calculated date directly.
+Use 1080 parts per hour and 25920 per day. Treat Sunday as 0. Years 3, 6, 8, 11, 14, 17 and 19 of a 19-year cycle have an extra month. Count 235 lunations per complete cycle before Y, then twelve or thirteen for each remaining year. The first molad is Monday, 5 hours 204 parts from the conventional evening origin. Add 29 days 12 hours 793 parts per lunation. Reduce to integer day d, with Monday of the first week numbered 1, and parts p.
 
-## Historical scope / fidelity limitation
+Advance d once if p≥19440, or Tuesday with p≥9924 in an ordinary year, or Monday with p≥16789 after a leap year. Then advance once if Sunday, Wednesday or Friday. The resulting Tishri start is 347997+d. Subtract successive starts to obtain L. Ordinary years have 353–355 days, leap years 383–385.
 
-**Implemented interpretation:** Fixed calculated Hebrew calendar.
-
-**Fidelity boundary:** Fixed rabbinic calculation, not every ancient observational practice.
-
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
-
-## Observable behaviour
-
-The provider owns fields, localized formatting, period starts and navigation. Field extraction determines the supported date domain; every other operation must reject the same invalid input. Switching calendar presentation cannot rewrite canonical instants or event ordering.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source copy status
-
-The model-specific implementation and required helpers are now copied into this repository. Its behaviour was compared with the original Common 1.19.78 provider; this adds copy-regression evidence, not a new independent historical audit. See [source provenance](../SOURCE.md) and [validation results](../VALIDATION-RESULTS.json). The original Common implementation remains in place.
-
-## Display and dependencies
-
-The module uses its own calculated fields for all five display formats. It uses GLib and the system C library, with no ICU build or runtime requirement. Month and era data are part of the provider. English is the fallback for calendar-specific names without a matching translation.
+Use lengths 30, 29, 30, 29, 30, leap-dependent 30 or absent, 29, 30, 29, 30, 29, 30, 29. Increase month 2 by one if L ends in 5. Shorten month 3 by one if L ends in 3. An absent month occupies no days. Preserve slot 6 for Adar I and slot 7 for Adar or Adar II. Year moves from slot 6 to a common year select 7.
