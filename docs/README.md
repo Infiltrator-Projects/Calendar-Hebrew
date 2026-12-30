@@ -1,6 +1,6 @@
 # Hebrew Calendar documentation
 
-[History and practice](HISTORY.md) begins on [page 14 of the manual](GUIDE.pdf#page=14). It includes a chronology, regional comparisons and an annotated bibliography.
+[History and practice](HISTORY.md) begins on [page 14 of the manual](GUIDE.pdf#page=14). The chapter [Where a festival falls](HISTORY.md#article-55) covers medieval Karaite calendars, diaspora customs and Purim in Jerusalem.
 
 [Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
