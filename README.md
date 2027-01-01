@@ -23,3 +23,7 @@ The portable resource is `build/Hebrew Calendar.so`. Use `make deb` in a clean G
 ## Model boundary
 
 A civil JDN identifies the daylight label. A user wanting the evening boundary must determine sunset externally before selecting the proper day. This table does not reconstruct an ancient court’s observation.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Calendars/Hebrew.so` and `/System/Resources/Manuals/Calendars/Hebrew.pdf`. The package identifier remains `calendar-hebrew`.
